@@ -1,25 +1,34 @@
 import Link from "next/link";
-import Image from "next/image";
-import { T, type Lang } from "@/content/data";
+import { SERVICES, T, villesFor, type Lang } from "@/content/data";
+import { company } from "@/content/company";
 
 export function Footer({ lang }: { lang: Lang }) {
-  const c = {
-    name: process.env.NEXT_PUBLIC_COMPANY_NAME ?? "Ohmio",
-    bce: process.env.NEXT_PUBLIC_COMPANY_BCE || "[NUMÉRO BCE]",
-    address: process.env.NEXT_PUBLIC_COMPANY_ADDRESS || "[ADRESSE]",
-    phone: process.env.NEXT_PUBLIC_COMPANY_PHONE || "[TÉLÉPHONE]",
-    email: process.env.NEXT_PUBLIC_COMPANY_EMAIL || "[E-MAIL]",
-  };
+  const t = T[lang];
+  const c = company();
+  const first = villesFor(lang)[0];
   return (
     <footer className="footer">
-      <div className="container footer__inner">
+      <div className="wrap footer__inner">
         <div>
-          <Image src="/ohmio-logo-blanc.svg" alt="Ohmio" width={120} height={32} />
-          <p className="footer__legal">{c.name} · BCE {c.bce} · {c.address}</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/ohmio-logo-blanc.svg" alt="Ohmio" width={132} height={35} />
+          <p className="footer__legal">{c.name} · BCE {c.bce}<br />{c.address}</p>
         </div>
         <div>
-          <p style={{ margin: 0 }}>{c.phone} · {c.email}</p>
-          <p className="footer__legal"><Link href={`/${lang}/mentions-legales`}>{T[lang].legal}</Link></p>
+          <h4>{t.navServices}</h4>
+          <ul>
+            {SERVICES.slice(0, 5).map((s) => (
+              <li key={s.id}><Link href={`/${lang}/${s.slug[lang]}/${first.slug}`}>{s.name[lang]}</Link></li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <ul>
+            <li>{c.phone}</li>
+            <li>{c.email}</li>
+            <li><Link href={`/${lang}/mentions-legales`}>{t.legal}</Link></li>
+          </ul>
         </div>
       </div>
     </footer>
