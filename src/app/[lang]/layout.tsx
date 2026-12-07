@@ -1,0 +1,34 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import "@/styles/globals.css";
+import { LANGS, T, isLang } from "@/content/data";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-jakarta", display: "swap" });
+
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  icons: { icon: "/favicon.svg" },
+  title: { default: `Ohmio · ${T.fr.tagline}`, template: "%s · Ohmio" },
+};
+
+export function generateStaticParams() {
+  return LANGS.map((lang) => ({ lang }));
+}
+
+export default async function RootLayout({ children, params }: { children: React.ReactNode; params: Promise<{ lang: string }> }) {
+  const { lang } = await params;
+  if (!isLang(lang)) notFound();
+  return (
+    <html lang={lang === "fr" ? "fr-BE" : "nl-BE"} className={`${inter.variable} ${jakarta.variable}`}>
+      <body>
+        <Header lang={lang} />
+        <main>{children}</main>
+        <Footer lang={lang} />
+      </body>
+    </html>
+  );
+}
