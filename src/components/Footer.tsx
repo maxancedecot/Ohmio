@@ -12,7 +12,7 @@ export function Footer({ lang }: { lang: Lang }) {
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/ohmio-logo-blanc.svg" alt="Ohmio" width={132} height={35} />
-          <p className="footer__legal">{c.name} · BCE {c.bce}<br />{c.address}</p>
+          <p className="footer__legal">{c.name} · TVA {c.vat}<br />{c.address}</p>
         </div>
         <div>
           <h4>{t.navServices}</h4>
@@ -26,7 +26,7 @@ export function Footer({ lang }: { lang: Lang }) {
           <h4>Contact</h4>
           <ul>
             <li>{c.phone}</li>
-            <li>{c.email}</li>
+            <li><a href={`mailto:${c.email}`}>{c.email}</a></li>
             <li><Link href={`/${lang}/mentions-legales`}>{t.legal}</Link></li>
           </ul>
         </div>
