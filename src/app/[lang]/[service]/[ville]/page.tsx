@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { LANGS, SERVICES, T, isLang, serviceBySlug, villeBySlug, villesFor } from "@/content/data";
-import { QuoteForm } from "@/components/QuoteForm";
+import { company } from "@/content/company";
+import { HeroArt } from "@/components/HeroArt";
+import { ServiceCard } from "@/components/ServiceCard";
+import { QuoteSection } from "@/components/QuoteSection";
 
 type Props = { params: Promise<{ lang: string; service: string; ville: string }> };
 
@@ -28,9 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const r = await resolve(params);
   if (!r) return {};
   const { lang, service, ville } = r;
-  const title = `${service.name[lang]} ${T[lang].inCity} ${ville.name}`;
   return {
-    title,
+    title: `${service.name[lang]} ${T[lang].inCity} ${ville.name}`,
     description: `${service.pitch[lang]} ${ville.name}.`,
     alternates: { canonical: `/${lang}/${service.slug[lang]}/${ville.slug}` },
   };
@@ -41,7 +42,9 @@ export default async function ServiceVillePage({ params }: Props) {
   if (!r) notFound();
   const { lang, service, ville } = r;
   const t = T[lang];
+  const phone = company().phoneRaw;
   const others = villesFor(lang).filter((v) => v.id !== ville.id);
+  const related = SERVICES.filter((s) => s.id !== service.id).slice(0, 3);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -54,36 +57,44 @@ export default async function ServiceVillePage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <section className="hero">
-        <div className="container">
-          <p className="overline">{ville.name}</p>
-          <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 8 }}>
-            <span className="card__icon"><Image src={`/icons/${service.icon}.svg`} alt="" width={26} height={26} /></span>
+      <section className="hero svc-hero">
+        <div className="wrap">
+          <div className="hero__panel">
+            <HeroArt />
+            <div className="hero__content">
+              <span className="svc-icon">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/icons/${service.icon}.svg`} alt="" width={32} height={32} />
+              </span>
+              <p className="eyebrow">{ville.name}</p>
+              <h1 className="h-xl" style={{ fontSize: "clamp(40px, 8vw, 80px)" }}>{service.name[lang]} {t.inCity} {ville.name}</h1>
+              <p className="lead">{service.pitch[lang]}</p>
+              <div className="hero__ctas">
+                <a className="btn btn--accent" href="#devis">{t.cta}</a>
+                {phone ? <a className="btn btn--ghost-light" href={`tel:${phone.replace(/\s/g, "")}`}>{t.call}</a> : null}
+              </div>
+              <div className="chips"><span className="chip"><span className="chip__dot" aria-hidden="true" />{service.meta[lang]}</span></div>
+            </div>
           </div>
-          <h1>{service.name[lang]} {t.inCity} {ville.name}</h1>
-          <p>{service.pitch[lang]}</p>
-          <a className="btn btn--accent" href="#devis">{t.cta}</a>
         </div>
       </section>
 
       {/* TODO contenu unique par page : prix locaux, réglementation (Wallonie/Flandre), délais, exemples de chantiers, FAQ. Voir le brief vitrine. */}
 
-      <section className="section" id="devis">
-        <div className="container">
-          <h2 style={{ fontSize: 36, lineHeight: "42px" }}>{t.formTitle}</h2>
-          <p style={{ color: "var(--ink-muted)", margin: "8px 0 32px" }}>{t.formIntro}</p>
-          <QuoteForm lang={lang} serviceId={service.id} villeName={ville.name} />
-        </div>
-      </section>
+      <QuoteSection lang={lang} serviceId={service.id} villeName={ville.name} />
 
-      <section className="section section--alt">
-        <div className="container">
-          <h2 style={{ fontSize: 22, lineHeight: "28px", marginBottom: 16 }}>{service.name[lang]} · {t.citiesTitle}</h2>
-          <ul className="cities">
-            {others.map((v) => (
-              <li key={v.id}><Link href={`/${lang}/${service.slug[lang]}/${v.slug}`}>{v.name}</Link></li>
-            ))}
-          </ul>
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="wrap">
+          <div className="sec-head"><h2 className="h-l" style={{ fontSize: "clamp(28px, 4.5vw, 44px)" }}>{t.servicesTitle}</h2></div>
+          <div className="rail">
+            {related.map((s) => <ServiceCard key={s.id} service={s} lang={lang} href={`/${lang}/${s.slug[lang]}/${ville.slug}`} />)}
+          </div>
+          <div style={{ marginTop: 48 }}>
+            <h3 style={{ fontSize: 20, fontWeight: 800, color: "var(--sapin-900)", marginBottom: 12 }}>{service.name[lang]} · {t.zonesTitle}</h3>
+            <ul className="pills">
+              {others.map((v) => <li key={v.id}><Link href={`/${lang}/${service.slug[lang]}/${v.slug}`}>{v.name}</Link></li>)}
+            </ul>
+          </div>
         </div>
       </section>
     </>

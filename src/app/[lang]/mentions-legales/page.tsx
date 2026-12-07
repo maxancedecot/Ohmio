@@ -7,7 +7,7 @@ export default async function MentionsLegales({ params }: { params: Promise<{ la
   const v = (k: string, ph: string) => process.env[k] || ph;
   return (
     <section className="section">
-      <div className="container" style={{ maxWidth: 760 }}>
+      <div className="wrap" style={{ maxWidth: 760 }}>
         <h1 style={{ fontSize: 36, lineHeight: "42px", marginBottom: 24 }}>{T[lang].legal}</h1>
         <p>{v("NEXT_PUBLIC_COMPANY_NAME", "Ohmio")}</p>
         <p>BCE : {v("NEXT_PUBLIC_COMPANY_BCE", "[NUMÉRO BCE]")}</p>
