@@ -162,10 +162,10 @@ img { max-width: 100%; height: auto; }
 .form .btn { width: 100%; }
 @media (min-width: 560px) { .form .btn { width: auto; } }
 
-/* Barre d'action fixe sur mobile */
-.mbar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 40; display: flex; gap: var(--space-2); padding: 8px; border-radius: var(--radius-full); background: rgba(14,59,52,.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: var(--shadow-m); transition: transform .25s ease, opacity .25s ease; }
-.mbar .btn { flex: 1; min-height: 48px; }
-.mbar .mbar__call { flex: none; width: 48px; padding: 0; background: rgba(255,255,255,.12); color: #fff; }
+/* Barre d'action fixe sur mobile : boutons flottants, sans cadre */
+.mbar { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 40; display: flex; gap: var(--space-2); transition: transform .25s ease, opacity .25s ease; }
+.mbar .btn { flex: 1; min-height: 52px; box-shadow: 0 8px 24px rgba(14,59,52,.28); }
+.mbar .mbar__call { flex: none; width: 52px; padding: 0; background: var(--sapin-900); color: #fff; }
 .mbar[data-hidden="true"] { transform: translateY(140%); opacity: 0; pointer-events: none; }
 @media (min-width: 960px) { .mbar { display: none; } }
 .page-pad { padding-bottom: 96px; }
