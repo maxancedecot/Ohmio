@@ -25,7 +25,7 @@ export function Footer({ lang }: { lang: Lang }) {
         <div>
           <h4>Contact</h4>
           <ul>
-            <li>{c.phone}</li>
+            <li><a href={`tel:${c.phoneRaw.replace(/\s/g, "")}`}>{c.phone}</a></li>
             <li><a href={`mailto:${c.email}`}>{c.email}</a></li>
             <li><Link href={`/${lang}/mentions-legales`}>{t.legal}</Link></li>
           </ul>
