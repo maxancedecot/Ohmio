@@ -16,16 +16,21 @@ Ce document reprend tout ce qui a été fait dans Claude (chat) pour qu'on puiss
 - Marque : logos et icônes dans `public/`, design system dans `docs/design-system/`.
 - Briefs complets dans `docs/briefs/`.
 
+## Hébergement (mis à jour le 9 décembre 2026)
+- Comptes : Vercel, équipe **Nivelp** ; Supabase, organisation **Maxance Decot's projects** (intégration Supabase de Nivelp, plan Pro). Rien sur les comptes Ledoux.
+- Vercel : projet `ohmio` relié à `maxancedecot/Ohmio`, `main` déployé en production à chaque push. Domaines `ohmio.be` (redirige vers `www`) et `www.ohmio.be` branchés : les URL des flyers fonctionnent.
+- Variables Vercel : `NEXT_PUBLIC_SITE_URL=https://www.ohmio.be` (production et preview). Les coordonnées `NEXT_PUBLIC_COMPANY_*` ne sont pas nécessaires : les valeurs par défaut de `company.ts` sont les bonnes.
+- Fonctions Vercel en région Paris (`cdg1`), pour garder les données dans l'UE.
+- `package-lock.json` versionné.
+
 ## Pas encore fait
-- Projet Vercel non relié, projet Supabase non créé, migration non appliquée, variables d'environnement non saisies (voir `.env.example`).
-- Domaine ohmio.be non branché. Les flyers imprimés pointent vers `https://ohmio.be/fr` et `https://ohmio.be/nl` : ces URL doivent fonctionner avant l'impression.
+- Supabase volontairement reporté (décision de Maxance, 9 décembre 2026) : pas de projet, migration non appliquée, pas de `NEXT_PUBLIC_SUPABASE_URL` ni de `SUPABASE_SERVICE_ROLE_KEY`. En attendant, le formulaire de devis répond « L'envoi a échoué. Réessayez ou appelez-nous. » et aucune demande n'est enregistrée. Le jour venu : créer la base depuis Vercel (Nivelp > ohmio > Storage > Supabase, région Paris), ce qui copie les clés dans le projet, puis `npx supabase link` et `npx supabase db push`. Coût annoncé : 10 $/mois de Micro Compute.
 - Prix et délais : emplacements `[VOTRE PRIX]`, `[DÉLAI]` dans `data.ts`, à remplir par Maxance.
-- `package-lock.json` absent du dépôt.
 
 ## Prochaines étapes proposées (back-end)
 Suivre `docs/briefs/03-brief-back-office.md`. Ordre conseillé :
 
-1. **Socle** : relier Vercel, créer le projet Supabase (région UE), appliquer la migration, saisir les variables. Vérifier qu'une demande du formulaire arrive dans `demandes`.
+1. **Socle** : Vercel fait (voir « Hébergement »). Reste, quand Supabase sera nécessaire : créer le projet (région UE), appliquer la migration, vérifier qu'une demande du formulaire arrive dans `demandes`.
 2. **Schéma back-office** : `clients`, `biens`, `devis` (+ lignes), `chantiers`, `sous_traitants`, `partenaires`, `factures`, `journal_envois`, `journal_agents`. Relier `demandes` à `clients` et `biens`. RLS par rôle (admin, sous-traitant, partenaire).
 3. **Auth et rôles** : Supabase Auth, espace `/admin` protégé, portail sous-traitant et portail partenaire immobilier.
 4. **Back-office** : pipeline en kanban (statuts du brief), vue service × région, fiche dossier, règles d'attribution, tableaux de bord.
