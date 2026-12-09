@@ -9,7 +9,13 @@ Ce document reprend tout ce qui a été fait dans Claude (chat) pour qu'on puiss
 - Ces coordonnées sont dans `src/content/company.ts` (surchargées par les variables `NEXT_PUBLIC_COMPANY_*`). L'adresse doit rester celle du siège à la BCE.
 
 ## Ce qui existe dans ce dépôt
-- Site vitrine Next.js 16, FR et NL (`src/app/[lang]/`) : accueil, 170 pages service × ville générées depuis `src/content/data.ts` (10 services, 16 villes), mentions légales, sitemap, robots.
+- Site vitrine Next.js 16, FR et NL (`src/app/[lang]/`), généré depuis `src/content/` :
+  - accueil ;
+  - 20 pages service (`/fr/<service>`, `/nl/<service>`), la page de référence de chaque service : textes, règles officielles avec sources, FAQ (`service-content.ts`) ;
+  - 16 pages ville (`/fr/electricien/<ville>`, `/nl/elektricien/<ville>`) : sections, province, gestionnaire de réseau, distance depuis Maulde (`ville-facts.ts`, sources en commentaire). Elles sont servies par la route `[lang]/[service]/[ville]`, où `electricien`/`elektricien` est un segment réservé (un dossier séparé empêche Next.js de pré-générer la route) ;
+  - 160 pages service × ville, destinations des publicités et des flyers. Elles sont en `noindex` tant qu'elles n'ont pas de contenu local réel (prix pratiqués, chantiers faits sur place), à ajouter dans `local.ts` : elles passent alors automatiquement en index et dans le sitemap. Raison : sans cela, elles ne diffèrent que par le nom de la ville (risque de pages satellites pour Google) ;
+  - mentions légales, politique de confidentialité (brouillon à faire valider), sitemap, robots, image de partage, données structurées schema.org (Electrician, Service, BreadcrumbList, FAQPage).
+- Tout texte entre crochets (`[DÉLAI]`, `[VOTRE PRIX]`…) reste dans le code mais n'est jamais affiché (`filled()` dans `src/lib/seo.ts`). Les points à valider par Maxance sont listés dans `docs/a-valider-seo.md`.
 - Design mobile d'abord (inspiration Revolut) : héros, carrousel de services, étapes, bloc agents immobiliers, zones, formulaire de devis, barre d'action fixe sur mobile.
 - Formulaire de devis → `POST /api/leads` (validation zod 4, UTM, consentements séparés, Turnstile optionnel) → table Supabase `demandes`.
 - Migration `supabase/migrations/20261207000000_init.sql` : table `demandes`, enum `statut_demande`, RLS activée.

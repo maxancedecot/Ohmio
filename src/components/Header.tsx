@@ -2,12 +2,25 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { T, type Lang } from "@/content/data";
+import { usePathname } from "next/navigation";
+import { SERVICES, T, type Lang } from "@/content/data";
+
+// Page équivalente dans l'autre langue : même service, même page légale, sinon l'accueil.
+// Les pages ville et service × ville n'ont pas d'équivalent (villes différentes par langue).
+function otherLangPath(pathname: string, lang: Lang, other: Lang) {
+  const [, , seg, sub] = pathname.split("/");
+  if (!seg) return `/${other}`;
+  if (seg === "mentions-legales" || seg === "confidentialite") return `/${other}/${seg}`;
+  const s = SERVICES.find((x) => x.slug[lang] === seg);
+  if (s && !sub) return `/${other}/${s.slug[other]}`;
+  return `/${other}`;
+}
 
 export function Header({ lang, phone }: { lang: Lang; phone?: string }) {
   const t = T[lang];
   const other: Lang = lang === "fr" ? "nl" : "fr";
   const [open, setOpen] = useState(false);
+  const otherHref = otherLangPath(usePathname() ?? "", lang, other);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -33,7 +46,7 @@ export function Header({ lang, phone }: { lang: Lang; phone?: string }) {
             {links.map((l) => <a key={l.href} href={l.href}>{l.label}</a>)}
           </nav>
           <div className="header__right">
-            <Link className="header__lang" href={`/${other}`} hrefLang={other}>{other.toUpperCase()}</Link>
+            <Link className="header__lang" href={otherHref} hrefLang={other}>{other.toUpperCase()}</Link>
             <a className="btn btn--accent btn--sm" href="#devis" onClick={() => setOpen(false)}>{t.ctaShort}</a>
             <button className="burger" type="button" aria-expanded={open} aria-controls="menu" aria-label={open ? t.close : t.menu} onClick={() => setOpen((o) => !o)}>
               {open ? (
@@ -51,7 +64,7 @@ export function Header({ lang, phone }: { lang: Lang; phone?: string }) {
           <div className="menu__foot">
             <a className="btn btn--accent" href="#devis" onClick={() => setOpen(false)}>{t.cta}</a>
             {phone ? <a className="btn btn--dark" href={`tel:${phone.replace(/\s/g, "")}`}>{t.call}</a> : null}
-            <Link className="btn btn--light" style={{ border: "1.5px solid var(--border)" }} href={`/${other}`} hrefLang={other} onClick={() => setOpen(false)}>{other === "nl" ? "Nederlands" : "Français"}</Link>
+            <Link className="btn btn--light" style={{ border: "1.5px solid var(--border)" }} href={otherHref} hrefLang={other} onClick={() => setOpen(false)}>{other === "nl" ? "Nederlands" : "Français"}</Link>
           </div>
         </div>
       ) : null}

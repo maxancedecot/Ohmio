@@ -11,11 +11,16 @@ import { MobileBar } from "@/components/MobileBar";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-jakarta", display: "swap" });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  icons: { icon: "/favicon.svg" },
-  title: { default: `Ohmio · ${T.fr.tagline}`, template: "%s · Ohmio" },
-};
+// Titre par défaut dans la langue de la page (sert aux pages sans titre propre, comme la page 404).
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params;
+  const l = isLang(lang) ? lang : "fr";
+  return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+    icons: { icon: "/favicon.svg" },
+    title: { default: `Ohmio · ${T[l].tagline}`, template: "%s · Ohmio" },
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",

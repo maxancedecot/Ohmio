@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { Service, Lang } from "@/content/data";
+import { filled } from "@/lib/seo";
 
 export function ServiceCard({ service, lang, href, feature = false }: { service: Service; lang: Lang; href: string; feature?: boolean }) {
+  const meta = filled(service.meta[lang]);
   return (
     <Link className={`tile${feature ? " tile--feature" : ""}`} href={href}>
       <span className="tile__icon">
@@ -13,7 +15,7 @@ export function ServiceCard({ service, lang, href, feature = false }: { service:
       </span>
       <h3>{service.name[lang]}</h3>
       <p>{service.pitch[lang]}</p>
-      <p className="tile__meta">{service.meta[lang]}</p>
+      {meta ? <p className="tile__meta">{meta}</p> : null}
     </Link>
   );
 }
