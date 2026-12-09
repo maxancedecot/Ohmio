@@ -2,6 +2,13 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { SERVICES } from "@/content/data";
+import { mailConfigured, sendLeadEmail, type SendResult } from "@/lib/lead-mail";
+
+// Demande de devis du site. Deux canaux, chacun actif dès que ses variables d'environnement existent :
+// - mail à Ohmio via Resend (RESEND_API_KEY), voir src/lib/lead-mail.ts ;
+// - enregistrement dans la table Supabase « demandes » (NEXT_PUBLIC_SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY).
+// La demande est acceptée si au moins un canal a réussi. Chaque envoi est journalisé (sans données personnelles)
+// dans les journaux Vercel, en attendant le journal du back-office.
 
 const Lead = z.object({
   service: z.string().refine((s) => SERVICES.some((x) => x.id === s), "service inconnu"),
@@ -41,33 +48,71 @@ export async function POST(req: Request) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
   if (!(await verifyTurnstile(d["cf-turnstile-response"], ip))) return NextResponse.json({ error: "captcha" }, { status: 400 });
 
-  const t = d.tracking;
-  const { error } = await supabaseAdmin().from("demandes").insert({
-    service_id: d.service,
-    code_postal: d.code_postal,
-    type_bien: d.type_bien,
-    urgence: d.urgence,
-    description: d.description,
-    nom: d.nom,
-    telephone: d.telephone,
-    email: d.email || null,
-    langue: d.lang,
-    ville_page: d.ville ?? null,
-    consent_devis: true,
-    consent_marketing: d.consent_marketing === "1",
-    page: t.page ?? null,
-    referrer: t.referrer ?? null,
-    utm_source: t.utm_source ?? null,
-    utm_medium: t.utm_medium ?? null,
-    utm_campaign: t.utm_campaign ?? null,
-    utm_term: t.utm_term ?? null,
-    utm_content: t.utm_content ?? null,
-    gclid: t.gclid ?? null,
-    fbclid: t.fbclid ?? null,
-  });
-  if (error) {
-    console.error("insert demande", error.message);
+  const id = crypto.randomUUID();
+  const dbConfigured = !!(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+  if (!mailConfigured() && !dbConfigured) {
+    console.error(JSON.stringify({ event: "demande", id, error: "aucun canal configuré (RESEND_API_KEY ou Supabase)" }));
     return NextResponse.json({ error: "server" }, { status: 500 });
   }
+
+  const [mail, db] = await Promise.all([
+    mailConfigured()
+      ? sendLeadEmail({
+          id,
+          receivedAt: new Date(),
+          service: d.service,
+          code_postal: d.code_postal,
+          type_bien: d.type_bien,
+          urgence: d.urgence,
+          description: d.description,
+          nom: d.nom,
+          telephone: d.telephone,
+          email: d.email || null,
+          lang: d.lang,
+          ville: d.ville ?? null,
+          consent_marketing: d.consent_marketing === "1",
+          tracking: d.tracking,
+        })
+      : null,
+    dbConfigured ? insertDemande(d) : null,
+  ]);
+
+  const failed = [mail, db].some((r) => r && !r.ok);
+  const log = (r: SendResult | null) => (r === null ? "inactif" : r.ok ? { ok: r.id } : { erreur: r.error });
+  (failed ? console.error : console.info)(JSON.stringify({ event: "demande", id, service: d.service, mail: log(mail), db: log(db) }));
+
+  if (!mail?.ok && !db?.ok) return NextResponse.json({ error: "server" }, { status: 500 });
   return NextResponse.json({ ok: true });
+}
+
+async function insertDemande(d: z.infer<typeof Lead>): Promise<SendResult> {
+  const t = d.tracking;
+  try {
+    const { error } = await supabaseAdmin().from("demandes").insert({
+      service_id: d.service,
+      code_postal: d.code_postal,
+      type_bien: d.type_bien,
+      urgence: d.urgence,
+      description: d.description,
+      nom: d.nom,
+      telephone: d.telephone,
+      email: d.email || null,
+      langue: d.lang,
+      ville_page: d.ville ?? null,
+      consent_devis: true,
+      consent_marketing: d.consent_marketing === "1",
+      page: t.page ?? null,
+      referrer: t.referrer ?? null,
+      utm_source: t.utm_source ?? null,
+      utm_medium: t.utm_medium ?? null,
+      utm_campaign: t.utm_campaign ?? null,
+      utm_term: t.utm_term ?? null,
+      utm_content: t.utm_content ?? null,
+      gclid: t.gclid ?? null,
+      fbclid: t.fbclid ?? null,
+    });
+    return error ? { ok: false, error: error.message.slice(0, 200) } : { ok: true, id: "inséré" };
+  } catch (e) {
+    return { ok: false, error: (e instanceof Error ? e.message : String(e)).slice(0, 200) };
+  }
 }

@@ -8,6 +8,7 @@ import { filled, social } from "@/lib/seo";
 // BROUILLON de politique de confidentialité, rédigé d'après ce que fait réellement le site (formulaire, /api/leads).
 // À faire valider par un juriste avant publication (brief maître : les textes légaux ne sont publiés qu'après validation).
 // Les parties entre crochets ne s'affichent pas tant qu'elles ne sont pas remplies.
+// Quand Supabase sera activé (enregistrement des demandes), ajouter la base de données aux prestataires (région UE).
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -28,7 +29,8 @@ const TXT = {
       ] },
       { h: "Qui reçoit vos données", p: [
         "Si l'intervention est confiée à un électricien partenaire, il reçoit les informations nécessaires pour vous contacter et réaliser le travail. Ohmio reste votre interlocuteur.",
-        "Nos prestataires techniques, qui hébergent le site et la base de données des demandes, les traitent pour notre compte. La base de données est hébergée dans l'Union européenne.",
+        "Nos prestataires techniques les traitent pour notre compte : Vercel, qui héberge le site, et Resend, qui nous transmet votre demande par e-mail.",
+        "[TRANSFERTS HORS DE L'UNION EUROPÉENNE : Vercel et Resend sont des sociétés américaines ; garanties applicables à confirmer avec le juriste]",
         "Si la protection anti-robots du formulaire est activée, Cloudflare (Turnstile) vérifie que la demande vient d'une personne ; votre adresse IP lui est alors transmise.",
         "Nous ne vendons pas vos données.",
       ] },
@@ -56,7 +58,8 @@ const TXT = {
       ] },
       { h: "Wie uw gegevens ontvangt", p: [
         "Als de interventie aan een partner-elektricien wordt toevertrouwd, ontvangt die de gegevens die nodig zijn om u te contacteren en het werk uit te voeren. Ohmio blijft uw aanspreekpunt.",
-        "Onze technische dienstverleners, die de website en de databank met aanvragen hosten, verwerken ze in onze opdracht. De databank wordt in de Europese Unie gehost.",
+        "Onze technische dienstverleners verwerken ze in onze opdracht: Vercel, dat de website host, en Resend, dat uw aanvraag per e-mail aan ons bezorgt.",
+        "[DOORGIFTE BUITEN DE EUROPESE UNIE: Vercel en Resend zijn Amerikaanse bedrijven; toepasselijke waarborgen te bevestigen met de jurist]",
         "Als de antirobotbeveiliging van het formulier actief is, controleert Cloudflare (Turnstile) of de aanvraag van een persoon komt; uw IP-adres wordt daarvoor doorgegeven.",
         "Wij verkopen uw gegevens niet.",
       ] },

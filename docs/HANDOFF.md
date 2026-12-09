@@ -30,7 +30,7 @@ Ce document reprend tout ce qui a été fait dans Claude (chat) pour qu'on puiss
 - `package-lock.json` versionné.
 
 ## Pas encore fait
-- Supabase volontairement reporté (décision de Maxance, 9 décembre 2026) : pas de projet, migration non appliquée, pas de `NEXT_PUBLIC_SUPABASE_URL` ni de `SUPABASE_SERVICE_ROLE_KEY`. En attendant, le formulaire de devis répond « L'envoi a échoué. Réessayez ou appelez-nous. » et aucune demande n'est enregistrée. Le jour venu : créer la base depuis Vercel (Nivelp > ohmio > Storage > Supabase, région Paris), ce qui copie les clés dans le projet, puis `npx supabase link` et `npx supabase db push`. Coût annoncé : 10 $/mois de Micro Compute.
+- Supabase volontairement reporté (décision de Maxance, 9 décembre 2026) : pas de projet, migration non appliquée, pas de `NEXT_PUBLIC_SUPABASE_URL` ni de `SUPABASE_SERVICE_ROLE_KEY`. En attendant, chaque demande du formulaire est envoyée par mail à l'adresse de l'entreprise via Resend (`src/lib/lead-mail.ts`), dès que `RESEND_API_KEY` est renseignée dans Vercel ; sans cette clé, le formulaire répond « L'envoi a échoué. Réessayez ou appelez-nous. ». Quand Supabase sera branché, la demande sera aussi enregistrée dans `demandes` (les deux canaux fonctionnent ensemble) ; ajouter alors la base de données aux prestataires de la page confidentialité. Le jour venu : créer la base depuis Vercel (Nivelp > ohmio > Storage > Supabase, région Paris), ce qui copie les clés dans le projet, puis `npx supabase link` et `npx supabase db push`. Coût annoncé : 10 $/mois de Micro Compute.
 - Prix et délais : emplacements `[VOTRE PRIX]`, `[DÉLAI]` dans `data.ts`, à remplir par Maxance.
 
 ## Prochaines étapes proposées (back-end)

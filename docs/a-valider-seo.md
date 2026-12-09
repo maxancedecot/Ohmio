@@ -25,6 +25,7 @@ Pour chacun des 10 services, en FR (Wallonie) et en NL (Flandre), merci de véri
 Chaque règle affichée cite sa source officielle et la date de consultation. La liste détaillée, avec les sources, est en section 7.
 
 - [ ] Valider chaque règle (ou la retirer) avant publication.
+- [ ] Page confidentialité : Vercel et Resend sont maintenant nommés comme prestataires (Resend transmet chaque demande par mail). Garanties pour le transfert de données hors de l'UE (sociétés américaines) à confirmer avec le juriste ; la phrase est entre crochets et ne s'affiche pas tant qu'elle n'est pas remplie.
 - [ ] Pages ville, section « Le bâti » (`src/components/BuildingStock.tsx`) : deux phrases réglementaires, sur toutes les pages ville. 1) Une installation d'avant le 1er octobre 1981 est contrôlée à la vente ; la page dit que l'installation d'origine d'un bâtiment construit en 1981 ou avant est « souvent » antérieure à cette date, ce qui est une déduction, pas un chiffre. 2) Les parties communes des immeubles à appartements sont contrôlées tous les 5 ans depuis le 1er juin 2023.
 - [ ] Ces règles changent (primes, compensation des panneaux solaires, obligation de rénovation en Flandre) : à revoir au moins une fois par an. La date de consultation est dans `RULES_CHECKED_AT`.
 
